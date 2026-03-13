@@ -13,6 +13,15 @@ function showStatus(message, type) {
   }, 3000);
 }
 
+function normalizeUrl(string) {
+  string = string.trim();
+  if (!string) return "";
+  if (!/^https?:\/\//i.test(string)) {
+    string = "https://" + string;
+  }
+  return string;
+}
+
 function isValidUrl(string) {
   try {
     const url = new URL(string);
@@ -29,7 +38,7 @@ chrome.storage.sync.get(["redirectUrl"], (result) => {
 
 // 저장
 saveBtn.addEventListener("click", () => {
-  const url = urlInput.value.trim();
+  const url = normalizeUrl(urlInput.value);
 
   if (!url) {
     showStatus("URL을 입력해주세요.", "error");
@@ -37,10 +46,11 @@ saveBtn.addEventListener("click", () => {
   }
 
   if (!isValidUrl(url)) {
-    showStatus("올바른 URL을 입력해주세요. (https://...)", "error");
+    showStatus("올바른 URL을 입력해주세요.", "error");
     return;
   }
 
+  urlInput.value = url;
   chrome.storage.sync.set({ redirectUrl: url }, () => {
     showStatus("저장되었습니다!", "success");
   });
